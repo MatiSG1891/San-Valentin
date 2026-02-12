@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Matias & Victoria ❤️</title>
+    <style>
+        :root {
+            /* Fondo actualizado a una gama de rosados románticos */
+            --bg-gradient: linear-gradient(180deg, #ffafbd 0%, #ffc3a0 100%);
+            --heart-color: #e94560;
+            --trunk-color: #5d4037;
+            --text-color: #4a0e0e; /* Texto oscuro para contraste sobre rosa */
+            --accent-color: #d81b60;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-gradient);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .canvas {
+            position: relative;
+            width: 100vw;
+            height: 55vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .trunk {
+            width: 10px;
+            background: linear-gradient(to right, #4e342e, #6d4c41);
+            border-radius: 10px 10px 0 0;
+            height: 0;
+            transition: height 2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .heart {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background-color: var(--heart-color);
+            transform: rotate(-45deg) scale(0);
+            filter: drop-shadow(0 2px 5px rgba(233, 69, 96, 0.3));
+        }
+
+        .heart::before, .heart::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background-color: var(--heart-color);
+            border-radius: 50%;
+        }
+
+        .heart::before { top: -8px; left: 0; }
+        .heart::after { left: 8px; top: 0; }
+
+        @keyframes popIn {
+            0% { transform: rotate(-45deg) scale(0); opacity: 0; }
+            80% { transform: rotate(-45deg) scale(1.2); opacity: 1; }
+            100% { transform: rotate(-45deg) scale(1); opacity: 1; }
+        }
+
+        .info-panel {
+            height: 45vh;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.3); /* Blanco traslúcido para efecto cristal sobre rosa */
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 40px 40px 0 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 40px;
+            color: var(--text-color);
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.05);
+            transform: translateY(100%);
+            transition: transform 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+            text-align: center;
+        }
+
+        .info-panel.visible { transform: translateY(0); }
+
+        .main-msg { font-size: 2.2rem; font-weight: 200; letter-spacing: 2px; margin: 0; color: var(--accent-color); }
+        .names { font-size: 1.1rem; font-weight: 500; letter-spacing: 4px; margin-top: 10px; text-transform: uppercase; opacity: 0.7; }
+        
+        #counter {
+            font-size: 1rem;
+            font-family: monospace;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 12px 25px;
+            border-radius: 30px;
+            margin-top: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--accent-color);
+        }
+
+        #start-btn {
+            position: absolute;
+            padding: 18px 35px;
+            font-size: 1rem;
+            background: white;
+            color: var(--heart-color);
+            border: none;
+            border-radius: 50px;
+            letter-spacing: 2px;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="start-btn">REGALITO ❤️</button>
+
+    <div class="canvas" id="canvas">
+        <div class="trunk" id="trunk"></div>
+    </div>
+
+    <div class="info-panel" id="panel">
+        <p class="main-msg">Te amo aeternum</p>
+        <p class="names">Matias & Victoria</p>
+        <div id="counter">Calculando...</div>
+    </div>
+
+    <script>
+        const btn = document.getElementById('start-btn');
+        const trunk = document.getElementById('trunk');
+        const canvas = document.getElementById('canvas');
+        const panel = document.getElementById('panel');
+
+        btn.addEventListener('click', () => {
+            btn.style.opacity = '0';
+            setTimeout(() => btn.remove(), 500);
+
+            trunk.style.height = '200px';
+
+            setTimeout(() => {
+                panel.classList.add('visible');
+                for (let i = 0; i < 110; i++) {
+                    setTimeout(() => createHeart(), i * 15);
+                }
+                startCounter();
+            }, 1000);
+        });
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            
+            const angle = Math.random() * Math.PI * 2;
+            const radius = Math.random() * 150;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * (radius * 0.7) - 210;
+
+            heart.style.left = `calc(50% + ${x}px)`;
+            heart.style.top = `calc(100% + ${y}px)`;
+            
+            const size = 10 + Math.random() * 12;
+            heart.style.width = heart.style.height = `${size}px`;
+            
+            // Colores variados entre fucsia y rosa pastel
+            if(Math.random() > 0.6) heart.style.backgroundColor = '#f48fb1';
+
+            heart.style.animation = `popIn 1s ease-out forwards`;
+            canvas.appendChild(heart);
+        }
+
+        function startCounter() {
+            const startDate = new Date('2023-01-01T00:00:00');
+            
+            setInterval(() => {
+                const now = new Date();
+                const diff = now - startDate;
+                
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const mins = Math.floor((diff / 1000 / 60) % 60);
+                const secs = Math.floor((diff / 1000) % 60);
+
+                document.getElementById('counter').innerHTML = 
+                    `${days} DIAS | ${hours}H | ${mins}M | ${secs}S`;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
+
